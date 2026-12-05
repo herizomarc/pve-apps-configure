@@ -1,5 +1,11 @@
 ﻿---
+- name: Check if Worker Node is already joined to the cluster
+  ansible.builtin.stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubelet_conf_stat
+
 - name: Join Worker Node to the Kubernetes Cluster
   ansible.builtin.command: "{{ hostvars[k8s_cp_host]['kubeadm_join_command'] }}"
-  args:
-    creates: /etc/kubernetes/kubelet.conf
+  when:
+    - not kubelet_conf_stat.stat.exists
+    - hostvars[k8s_cp_host]['kubeadm_join_command'] is defined

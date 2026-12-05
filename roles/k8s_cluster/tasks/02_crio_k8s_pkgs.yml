@@ -53,6 +53,9 @@
     - 30000-32767/tcp
     - 4240/tcp
     - 8472/udp
+    - 7946/tcp
+    - 7946/udp
+
 
 - name: 7. Enable kubelet service
   ansible.builtin.systemd:

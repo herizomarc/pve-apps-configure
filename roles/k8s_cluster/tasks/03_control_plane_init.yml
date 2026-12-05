@@ -50,3 +50,4 @@
 - name: Store join command as host fact
   ansible.builtin.set_fact:
     kubeadm_join_command: "{{ k8s_join_cmd.stdout }}"
+
