@@ -142,14 +142,14 @@
 
 
 
-- name: 15b. Enforce rp_filter=2 (loose mode) for dual-NIC asymmetric VLAN routing
+- name: 15b. Configure rp_filter for Cilium eBPF (0) and dual-NIC eth1 asymmetric routing (2)
   ansible.posix.sysctl:
-    name: "{{ item }}"
-    value: '2'
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
     sysctl_file: /etc/sysctl.d/99-dual-nic-rpfilter.conf
     state: present
     reload: true
   loop:
-    - net.ipv4.conf.all.rp_filter
-    - net.ipv4.conf.default.rp_filter
-    - net.ipv4.conf.eth1.rp_filter
+    - { key: 'net.ipv4.conf.all.rp_filter', value: '0' }
+    - { key: 'net.ipv4.conf.default.rp_filter', value: '0' }
+    - { key: 'net.ipv4.conf.eth1.rp_filter', value: '2' }
