@@ -141,3 +141,15 @@
 
 
 
+
+- name: 15b. Enforce rp_filter=2 (loose mode) for dual-NIC asymmetric VLAN routing
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: '2'
+    sysctl_file: /etc/sysctl.d/99-dual-nic-rpfilter.conf
+    state: present
+    reload: true
+  loop:
+    - net.ipv4.conf.all.rp_filter
+    - net.ipv4.conf.default.rp_filter
+    - net.ipv4.conf.eth1.rp_filter
