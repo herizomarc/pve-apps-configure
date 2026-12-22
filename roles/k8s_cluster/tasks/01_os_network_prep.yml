@@ -153,3 +153,30 @@
     - { key: 'net.ipv4.conf.all.rp_filter', value: '0' }
     - { key: 'net.ipv4.conf.default.rp_filter', value: '0' }
     - { key: 'net.ipv4.conf.eth1.rp_filter', value: '2' }
+
+- name: 16. Format, mount and configure SELinux on dedicated 30GB disk (/dev/sdb) for Workers
+  when: "'wk' in inventory_hostname"
+  block:
+    - name: Format /dev/sdb with XFS filesystem (RHEL 9 standard)
+      community.general.filesystem:
+        fstype: xfs
+        dev: /dev/sdb
+
+    - name: Mount /dev/sdb persistently on /opt/local-path-provisioner
+      ansible.posix.mount:
+        path: /opt/local-path-provisioner
+        src: /dev/sdb
+        fstype: xfs
+        opts: defaults,noatime
+        state: mounted
+
+    - name: Set SELinux container_file_t context on /opt/local-path-provisioner
+      community.general.sefcontext:
+        target: '/opt/local-path-provisioner(/.*)?'
+        setype: container_file_t
+        state: present
+      register: sefcontext_storage
+
+    - name: Apply SELinux context immediately
+      ansible.builtin.command: restorecon -Rv /opt/local-path-provisioner
+      when: sefcontext_storage.changed
