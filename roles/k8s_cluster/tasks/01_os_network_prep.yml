@@ -160,12 +160,12 @@
     - name: Format /dev/sdb with XFS filesystem (RHEL 9 standard)
       community.general.filesystem:
         fstype: xfs
-        dev: /dev/sdb
+        dev: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
 
     - name: Mount /dev/sdb persistently on /opt/local-path-provisioner
       ansible.posix.mount:
         path: /opt/local-path-provisioner
-        src: /dev/sdb
+        src: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
         fstype: xfs
         opts: defaults,noatime
         state: mounted
@@ -180,3 +180,4 @@
     - name: Apply SELinux context immediately
       ansible.builtin.command: restorecon -Rv /opt/local-path-provisioner
       when: sefcontext_storage.changed
+
